@@ -4,5 +4,6 @@ A welcome page for playing the published arcade games: https://admin7301.github.
 
 - [Carmen Math Mystery](https://admin7301.github.io/math-mystery-game/) — published from the separate math-mystery-game repository.
 - [Game Boy Tetris](https://admin7301.github.io/game-boy-tetris/) — in the `game-boy-tetris` folder.
+- [SimFarm — Classic Macintosh Recreation](https://admin7301.github.io/simfarm-classic-macintosh-recreation/) — in the `simfarm-classic-macintosh-recreation` folder.
 
 To add a game, put it in its own folder and add an entry to the `games` array in `index.html`.

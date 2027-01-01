@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimFarm — Classic Macintosh Recreation</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body {
+  background: #c0c0c0;
+  background-image: radial-gradient(#808080 1px, transparent 1px);
+  background-size: 3px 3px;
+  font-family: 'Chicago', 'Geneva', 'Monaco', 'Courier New', monospace;
+  font-size: 12px;
+  color: #000;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#desktop {
+  width: 720px;
+  height: 520px;
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 5px 5px 0 #000;
+  position: relative;
+}
+#menu-bar {
+  height: 22px;
+  background: #fff;
+  border-bottom: 1px solid #000;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-weight: bold;
+}
+#menu-bar .menu { margin-right: 18px; padding: 2px 6px; cursor: default; }
+#menu-bar .menu:hover { background: #000; color: #fff; }
+#main-window {
+  position: absolute;
+  top: 32px;
+  left: 12px;
+  width: 696px;
+  height: 476px;
+  background: #e8e8e8;
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  display: flex;
+  flex-direction: column;
+}
+#title-bar {
+  height: 20px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  font-weight: bold;
+}
+#close { width: 13px; height: 13px; border: 1px solid #fff; margin-right: 6px; background: #fff; cursor: pointer; }
+#toolbar-top {
+  height: 32px;
+  background: #d0d0d0;
+  border-bottom: 1px solid #000;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  gap: 6px;
+}
+.top-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: 2px solid #000;
+  background: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: 1px 1px 0 #000;
+}
+.top-btn:active { box-shadow: none; transform: translate(1px,1px); }
+#status-bar {
+  height: 20px;
+  background: #f0f0f0;
+  border-bottom: 1px solid #000;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  justify-content: space-between;
+  font-size: 11px;
+}
+#edit-area {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+#edit-toolbar {
+  width: 48px;
+  background: #d0d0d0;
+  border-right: 1px solid #000;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 2px;
+  gap: 2px;
+}
+.tool {
+  width: 44px;
+  height: 28px;
+  border: 2px solid #000;
+  background: #fff;
+  font-family: inherit;
+  font-size: 9px;
+  cursor: pointer;
+  text-align: center;
+  line-height: 24px;
+  box-shadow: 1px 1px 0 #000;
+}
+.tool.selected { background: #000; color: #fff; }
+.tool:active { box-shadow: none; }
+#map-wrap {
+  flex: 1;
+  overflow: auto;
+  background: #fff;
+  position: relative;
+}
+#farm {
+  width: 560px;
+  height: 336px;
+  margin: 8px;
+  border: 1px solid #000;
+  position: relative;
+  background: #fff;
+  cursor: crosshair;
+}
+.tile {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  image-rendering: pixelated;
+}
+.grass { background: repeating-linear-gradient(45deg, #fff 0 2px, #f0f0f0 2px 4px); }
+.field { background: #000; color: #fff; }
+.field.grow { background: repeating-linear-gradient(90deg, #000 0 2px, #fff 2px 4px); }
+.road { background: #666; }
+.fence { background: #000; }
+.tree { background: #fff; }
+.animal { background: #fff; }
+#log {
+  height: 52px;
+  background: #fff;
+  border-top: 1px solid #000;
+  overflow-y: auto;
+  padding: 2px 6px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+#title-screen {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+#title-screen h1 { font-size: 52px; letter-spacing: -3px; text-shadow: 3px 3px 0 #000; margin-bottom: 4px; }
+#start { margin-top: 20px; padding: 10px 30px; border: 3px solid #000; background: #fff; font-family: inherit; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 3px 3px 0 #000; }
+#start:active { box-shadow: none; transform: translate(2px,2px); }
+.popup {
+  position: absolute;
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  z-index: 15;
+  display: none;
+  padding: 8px;
+  min-width: 180px;
+}
+.popup h3 { margin-bottom: 6px; border-bottom: 1px solid #000; }
+.popup button { margin: 2px; padding: 2px 6px; border: 1px solid #000; background: #fff; font-family: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div id="menu-bar">
+    <div class="menu"></div>
+    <div class="menu" onclick="alert('File menu: New, Load, Save (not implemented in this recreation)')">File</div>
+    <div class="menu" onclick="alert('Options: AutoBuy ON, Sound OFF')">Options</div>
+    <div class="menu" onclick="toggleSpeed()">Speed</div>
+    <div class="menu" onclick="alert('Windows: Edit, Map, Market, Weather')">Windows</div>
+  </div>
+  <div id="main-window">
+    <div id="title-bar"><div id="close" onclick="if(confirm('Quit?'))location.reload()"></div>SimFarm — Edit Window</div>
+    <div id="toolbar-top">
+      <button class="top-btn" onclick="openBuy()">Buy</button>
+      <button class="top-btn" onclick="openSell()">Sell</button>
+      <button class="top-btn" onclick="openMarket()">Market</button>
+      <button class="top-btn" onclick="openWeather()">Weather</button>
+      <button class="top-btn" onclick="togglePause()">Pause</button>
+    </div>
+    <div id="status-bar">
+      <span id="funds">$40,000</span>
+      <span id="date">April 1, 1994</span>
+      <span id="weather">Clear · Spring</span>
+      <span id="speed-label">Speed: Normal</span>
+    </div>
+    <div id="edit-area">
+      <div id="edit-toolbar">
+        <div class="tool selected" id="t-plant" onclick="setTool('plant')">Plant</div>
+        <div class="tool" id="t-road" onclick="setTool('road')">Road</div>
+        <div class="tool" id="t-fence" onclick="setTool('fence')">Fence</div>
+        <div class="tool" id="t-tree" onclick="setTool('tree')">Tree</div>
+        <div class="tool" id="t-animal" onclick="setTool('animal')">Animal</div>
+        <div class="tool" id="t-bulldoze" onclick="setTool('bulldoze')">Doze</div>
+        <div class="tool" id="t-query" onclick="setTool('query')">Query</div>
+      </div>
+      <div id="map-wrap">
+        <div id="farm"></div>
+      </div>
+    </div>
+    <div id="log"></div>
+  </div>
+  <div id="title-screen">
+    <h1>SIM FARM</h1>
+    <p>SimCity's Country Cousin</p>
+    <p style="font-size:10px;margin-top:12px;">Classic Macintosh Recreation · 1994</p>
+    <button id="start" onclick="start()">New Farm</button>
+  </div>
+  <div id="crop-popup" class="popup">
+    <h3>Select Crop</h3>
+    <button onclick="pickCrop('corn')">Corn ($200)</button>
+    <button onclick="pickCrop('wheat')">Wheat ($150)</button>
+    <button onclick="pickCrop('potato')">Potato ($100)</button>
+    <button onclick="pickCrop('barley')">Barley ($180)</button>
+    <button onclick="closePopup()">Cancel</button>
+  </div>
+  <div id="animal-popup" class="popup">
+    <h3>Buy Livestock</h3>
+    <button onclick="pickAnimal('cow')">Cow ($480)</button>
+    <button onclick="pickAnimal('sheep')">Sheep ($180)</button>
+    <button onclick="pickAnimal('pig')">Pig ($380)</button>
+    <button onclick="pickAnimal('horse')">Horse ($880)</button>
+    <button onclick="closePopup()">Cancel</button>
+  </div>
+</div>
+
+<script>
+const COLS=20, ROWS=12, T=28;
+let money=40000, day=1, month=4, year=1994, paused=false, speed=1;
+let tool='plant', selectedCrop='corn', selectedAnimal='cow';
+let dragging=false, dragStart=null;
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const seasons=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Fall','Fall','Fall','Winter'];
+const crops={
+  corn:{cost:200,grow:18,yield:750,icon:'🌽'},
+  wheat:{cost:150,grow:14,yield:550,icon:'🌾'},
+  potato:{cost:100,grow:11,yield:420,icon:'🥔'},
+  barley:{cost:180,grow:16,yield:680,icon:'🌾'}
+};
+const animals={
+  cow:{cost:480,income:35,icon:'🐄'},
+  sheep:{cost:180,income:18,icon:'🐑'},
+  pig:{cost:380,income:28,icon:'🐷'},
+  horse:{cost:880,income:45,icon:'🐴'}
+};
+let map=[], fields=[], livestock=[];
+let weather='Clear', season='Spring';
+
+function log(m){
+  const el=document.getElementById('log');
+  const d=document.createElement('div');
+  d.textContent='> '+m;
+  el.appendChild(d);
+  el.scrollTop=el.scrollHeight;
+}
+function updateUI(){
+  document.getElementById('funds').textContent='$'+money.toLocaleString();
+  document.getElementById('date').textContent=months[month-1]+' '+day+', '+year;
+  document.getElementById('weather').textContent=weather+' · '+season;
+  document.getElementById('speed-label').textContent='Speed: '+(speed===0?'Paused':speed===1?'Normal':'Fast');
+}
+function setTool(t){
+  tool=t;
+  document.querySelectorAll('.tool').forEach(e=>e.classList.remove('selected'));
+  document.getElementById('t-'+t).classList.add('selected');
+  if(t==='plant') showPopup('crop-popup');
+  if(t==='animal') showPopup('animal-popup');
+}
+function showPopup(id){
+  const p=document.getElementById(id);
+  p.style.display='block';
+  p.style.left='60px';
+  p.style.top='120px';
+}
+function closePopup(){ document.querySelectorAll('.popup').forEach(p=>p.style.display='none'); }
+function pickCrop(c){ selectedCrop=c; closePopup(); log('Selected '+c+' to plant. Click map to place field.'); }
+function pickAnimal(a){ selectedAnimal=a; closePopup(); log('Selected '+a+'. Click map to place.'); }
+function init(){
+  const farm=document.getElementById('farm');
+  farm.innerHTML='';
+  map=[];
+  for(let y=0;y<ROWS;y++){
+    map[y]=[];
+    for(let x=0;x<COLS;x++){
+      const t=document.createElement('div');
+      t.className='tile grass';
+      t.style.left=(x*T)+'px';
+      t.style.top=(y*T)+'px';
+      t.dataset.x=x; t.dataset.y=y;
+      t.onmousedown=e=>mouseDown(x,y,e);
+      t.onmouseup=e=>mouseUp(x,y);
+      t.onmouseenter=e=>mouseEnter(x,y);
+      farm.appendChild(t);
+      map[y][x]={type:'grass'};
+    }
+  }
+  // homestead
+  setTile(1,1,'barn','🏠');
+  log('New farm started. $40,000 on April 1st. Plant tool selected.');
+  log('Click Plant to choose crop, then click map. Drag for roads/fences.');
+}
+function setTile(x,y,cls,icon=''){
+  const t=document.querySelector(`.tile[data-x="${x}"][data-y="${y}"]`);
+  if(!t) return;
+  t.className='tile '+cls;
+  t.textContent=icon;
+  map[y][x].type=cls;
+  map[y][x].icon=icon;
+}
+function mouseDown(x,y,e){
+  if(paused) return;
+  dragging=true;
+  dragStart={x,y};
+  placeAt(x,y);
+}
+function mouseEnter(x,y){
+  if(dragging && (tool==='road'||tool==='fence'||tool==='bulldoze')) placeAt(x,y);
+}
+function mouseUp(){ dragging=false; }
+function placeAt(x,y){
+  const cell=map[y][x];
+  if(tool==='plant' && cell.type==='grass'){
+    const c=crops[selectedCrop];
+    if(money>=c.cost){
+      money-=c.cost;
+      setTile(x,y,'field grow',c.icon);
+      fields.push({x,y,crop:selectedCrop,age:0});
+      log('Planted '+selectedCrop+' ($'+c.cost+')');
+    } else log('Not enough money for '+selectedCrop);
+  } else if(tool==='animal' && cell.type==='grass'){
+    const a=animals[selectedAnimal];
+    if(money>=a.cost){
+      money-=a.cost;
+      setTile(x,y,'animal',a.icon);
+      livestock.push({x,y,type:selectedAnimal});
+      log('Bought '+selectedAnimal+' ($'+a.cost+')');
+    } else log('Not enough money');
+  } else if(tool==='road' && cell.type==='grass'){
+    if(money>=20){ money-=20; setTile(x,y,'road'); log('Dirt road placed'); }
+  } else if(tool==='fence' && cell.type==='grass'){
+    if(money>=15){ money-=15; setTile(x,y,'fence','|'); log('Fence placed'); }
+  } else if(tool==='tree' && cell.type==='grass'){
+    if(money>=10){ money-=10; setTile(x,y,'tree','🌳'); log('Tree planted'); }
+  } else if(tool==='bulldoze'){
+    if(cell.type!=='grass'){
+      setTile(x,y,'grass','');
+      fields=fields.filter(f=>!(f.x===x&&f.y===y));
+      livestock=livestock.filter(a=>!(a.x===x&&a.y===y));
+      log('Bulldozed tile');
+    }
+  } else if(tool==='query'){
+    let info='Tile: '+cell.type;
+    if(cell.type==='field') info+=' ('+selectedCrop+')';
+    alert(info);
+  }
+  updateUI();
+}
+function tick(){
+  if(paused) return;
+  day++;
+  if(day>30){ day=1; month++; if(month>12){month=1;year++;} season=seasons[month-1]; log('New month: '+months[month-1]); }
+  fields.forEach(f=>{
+    f.age++;
+    const c=crops[f.crop];
+    if(f.age>=c.grow){
+      let yld=c.yield;
+      if(weather==='Drought') yld*=0.6;
+      if(weather==='Good Rain') yld*=1.25;
+      money+=Math.floor(yld);
+      log('Harvested '+f.crop+' +$'+Math.floor(yld));
+      setTile(f.x,f.y,'grass','');
+    } else if(f.age>c.grow*0.6){
+      const t=document.querySelector(`.tile[data-x="${f.x}"][data-y="${f.y}"]`);
+      if(t) t.className='tile field';
+    }
+  });
+  fields=fields.filter(f=>map[f.y][f.x].type==='field'||map[f.y][f.x].type==='field grow');
+  livestock.forEach(a=> money+=animals[a.type].income);
+  if(Math.random()<0.04){
+    const ws=['Clear','Rain','Drought','Good Rain','Windy'];
+    weather=ws[Math.floor(Math.random()*ws.length)];
+    log('Weather: '+weather);
+  }
+  updateUI();
+}
+function togglePause(){ paused=!paused; log(paused?'Paused':'Resumed'); updateUI(); }
+function toggleSpeed(){ speed=speed===1?2:1; log('Speed changed'); }
+function openBuy(){ showPopup('animal-popup'); }
+function openSell(){ alert('Sell window: select livestock or crops in inventory to sell (simplified).'); }
+function openMarket(){
+  let m='Market Prices:\n';
+  for(let k in crops) m+=k+': plant $'+crops[k].cost+' / harvest ~$'+crops[k].yield+'\n';
+  for(let k in animals) m+=k+': buy $'+animals[k].cost+' / daily +$'+animals[k].income+'\n';
+  alert(m);
+}
+function openWeather(){ alert('Weather: '+weather+'\nSeason: '+season+'\nForecast: variable'); }
+function start(){
+  document.getElementById('title-screen').style.display='none';
+  init();
+  setInterval(tick, 1000);
+  updateUI();
+}
+document.addEventListener('mouseup', ()=>dragging=false);
+</script>
+</body>
+</html>
