@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0821">
+<meta name="description" content="William's Arcade. Pick a game to play.">
+<title>William's Arcade</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d0821'/%3E%3Cpath d='M9 6l18 10-18 10z' fill='%23ff3df2'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  :root { --pink: #ff3df2; --cyan: #24f0ff; --yellow: #ffe94a; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: #f7f3ff;
+    background:
+      radial-gradient(ellipse at top, #3b1166 0%, transparent 55%),
+      linear-gradient(rgba(255, 61, 242, .09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(36, 240, 255, .09) 1px, transparent 1px),
+      #0d0821;
+    background-size: auto, 40px 40px, 40px 40px;
+    font-family: "Courier New", Courier, monospace;
+    padding: 32px 18px 40px;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  header { text-align: center; padding: 12px 0 32px; }
+  .eyebrow {
+    display: inline-block;
+    border: 2px solid var(--yellow);
+    color: var(--yellow);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: .2em;
+    box-shadow: 0 0 14px rgba(255, 233, 74, .25);
+  }
+  h1 {
+    margin: 24px 0 14px;
+    font: 900 clamp(38px, 9vw, 88px)/1.08 "Courier New", Courier, monospace;
+    text-transform: uppercase;
+    letter-spacing: -.04em;
+    color: #fff6ff;
+    text-shadow: 3px 0 0 var(--pink), -3px 0 0 var(--cyan), 0 4px 0 #5b1aa8, 0 0 30px rgba(255, 61, 242, .8);
+    overflow-wrap: anywhere;
+  }
+  h1 span { display: block; color: var(--cyan); text-shadow: 0 4px 0 #123f78, 0 0 24px rgba(36, 240, 255, .8); }
+  header p { font-size: 20px; margin: 22px 0 0; color: #f7f3ff; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin: 0 0 16px; color: var(--yellow); font-weight: bold; letter-spacing: .1em;
+  }
+  h2 { font-size: 16px; margin: 0; text-transform: uppercase; }
+  #count { font-size: 14px; }
+  .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+  .card {
+    --accent: var(--cyan);
+    position: relative;
+    display: flex; flex-direction: column;
+    background: #170f33;
+    border: 3px solid var(--accent);
+    border-radius: 16px;
+    box-shadow: 7px 7px 0 #39206d, 0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
+    overflow: hidden;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:focus-within { outline: 3px solid #fff; outline-offset: 4px; }
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-5px); box-shadow: 9px 12px 0 #39206d, 0 0 32px color-mix(in srgb, var(--accent) 55%, transparent); }
+  }
+  .art {
+    position: relative; height: 250px; overflow: hidden;
+    border-bottom: 3px solid var(--accent);
+    background: #090515;
+  }
+  .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .art::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.13) 3px 4px);
+  }
+  .number {
+    position: absolute; top: 12px; left: 12px; z-index: 1;
+    background: #0d0821; color: var(--accent); border: 2px solid var(--accent);
+    padding: 5px 10px; font-size: 12px; font-weight: bold; letter-spacing: .1em;
+  }
+  .body { display: flex; flex-direction: column; flex: 1; padding: 22px; }
+  h3 { margin: 0 0 10px; font-size: 27px; line-height: 1.2; color: var(--accent); text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .body p { margin: 0 0 24px; font-size: 16px; line-height: 1.55; color: #e5def5; }
+  .play {
+    margin-top: auto; display: block; text-align: center;
+    background: var(--accent); color: #100820;
+    font-size: 19px; font-weight: 900; letter-spacing: .12em;
+    text-transform: uppercase; text-decoration: none;
+    padding: 14px 16px; border-radius: 8px;
+    box-shadow: 0 4px 0 #080411;
+  }
+  /* Make the whole card tappable while keeping one accessible link. */
+  .play::after { content: ""; position: absolute; inset: 0; }
+  .play:focus { outline: none; }
+  .card:active .play { filter: brightness(.88); }
+  .tetris-art {
+    width: 100%; height: 100%;
+    background:
+      linear-gradient(rgba(15,56,15,.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,56,15,.18) 1px, transparent 1px),
+      #9bbc0f;
+    background-size: 25px 25px;
+    background-position: center;
+  }
+  footer { text-align: center; margin-top: 46px; color: var(--pink); font-size: 13px; letter-spacing: .18em; }
+  .blink { animation: blink 1.6s steps(2, start) infinite; }
+  @keyframes blink { to { visibility: hidden; } }
+  @media (max-width: 680px) {
+    body { padding: 24px 16px 32px; }
+    h1 span { display: inline; }
+    header { padding-bottom: 26px; }
+    .games { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .art { height: 200px; }
+    .body { padding: 18px; }
+    h3 { font-size: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+    .blink { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">INSERT COIN &bull; FREE PLAY</div>
+    <h1>William's <span>Arcade</span></h1>
+    <p>Pick a game to play</p>
+  </header>
+  <main>
+    <div class="section-head">
+      <h2>Select your game</h2>
+      <div id="count"></div>
+    </div>
+    <section class="games" id="games" aria-label="Games"></section>
+    <noscript>
+      <p>Choose a game:</p>
+      <ul>
+        <li><a href="/math-mystery-game/">Carmen Math Mystery</a></li>
+        <li><a href="/game-boy-tetris/">Game Boy Tetris</a></li>
+      </ul>
+    </noscript>
+  </main>
+  <footer><span class="blink">&#9654;</span> HAVE FUN, PLAYER ONE! <span class="blink">&#9664;</span></footer>
+</div>
+<script>
+  // HOW TO ADD A GAME:
+  // 1. Save the new game as its own folder, e.g. /space-blaster/index.html.
+  // 2. Copy one of the entries below and add it to the games array.
+  //    url: the folder path, starting and ending with "/".
+  //    image: optional thumbnail; leave it out to show the built-in block artwork.
+  //    accent: the card's neon color; tag: the small label above the game.
+  // Don't create a local /math-mystery-game/ folder here: that path belongs to a separate repository.
+  const games = [
+    {
+      name: "Carmen Math Mystery",
+      description: "A fifth grade Carmen Sandiego-style math mystery game.",
+      url: "/math-mystery-game/",
+      image: "/math-mystery-game/coc_carmen.jpg",
+      accent: "#ff3df2",
+      tag: "PLAYER 01"
+    },
+    {
+      name: "Game Boy Tetris",
+      description: "Rotate falling blocks and clear lines on a classic green handheld-style screen.",
+      url: "/game-boy-tetris/",
+      accent: "#b8ff3c",
+      tag: "PLAYER 02"
+    }
+  ];
+
+  function blockArt() {
+    // Decorative pixel blocks, drawn inline so no extra image file is needed.
+    const cells = [
+      [2,7],[3,7],[4,7],[5,7],[6,7],[8,7],[9,7],[10,7],[11,7],[12,7],[13,7],[14,7],
+      [2,6],[3,6],[5,6],[6,6],[7,6],[8,6],[10,6],[11,6],[13,6],[14,6],
+      [2,5],[3,5],[6,5],[11,5],[13,5],
+      [7,2],[8,2],[9,2],[8,1],
+      [3,3],[3,2],[4,3],[4,2],
+      [12,1],[12,2],[12,3],[13,3]
+    ];
+    const rects = cells.map(([x, y]) =>
+      '<rect x="' + (x * 20 + 1) + '" y="' + (y * 20 + 1) + '" width="18" height="18" fill="#306230" stroke="#0f380f" stroke-width="2"/>' +
+      '<rect x="' + (x * 20 + 5) + '" y="' + (y * 20 + 5) + '" width="10" height="10" fill="#8bac0f" stroke="#0f380f"/>'
+    ).join("");
+    return '<svg class="tetris-art" viewBox="30 -5 290 175" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + rects + '</svg>';
+  }
+
+  const container = document.getElementById("games");
+  games.forEach(game => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.setProperty("--accent", game.accent || "#24f0ff");
+
+    const art = document.createElement("div");
+    art.className = "art";
+    if (game.image) {
+      const img = document.createElement("img");
+      img.src = game.image;
+      img.alt = "";
+      img.addEventListener("error", () => { art.innerHTML = blockArt(); art.appendChild(tag); });
+      art.appendChild(img);
+    } else {
+      art.innerHTML = blockArt();
+    }
+    const tag = document.createElement("span");
+    tag.className = "number";
+    tag.textContent = game.tag || "READY";
+    art.appendChild(tag);
+
+    const body = document.createElement("div");
+    body.className = "body";
+    const title = document.createElement("h3");
+    title.textContent = game.name;
+    const desc = document.createElement("p");
+    desc.textContent = game.description;
+    const play = document.createElement("a");
+    play.className = "play";
+    play.href = game.url;
+    play.textContent = "▶ Play";
+    play.setAttribute("aria-label", "Play " + game.name);
+
+    body.append(title, desc, play);
+    card.append(art, body);
+    container.appendChild(card);
+  });
+  document.getElementById("count").textContent = games.length + (games.length === 1 ? " GAME" : " GAMES");
+</script>
+</body>
+</html>
