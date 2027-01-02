@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Turbo Tidy</title>
+<meta name="claude:search" content="A house cleaning action game in a 90s anime style. Drag one thumb to zoom around retro-future rooms with a jet vacuum, catch fuzzy dust creatures, send clutter back to its shelf and beat Big Grime. Each clean room wakes up part of a giant robot house. Almost no reading.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
+<style>
+:root{--ink:#2b1436;--cream:#fff3d6;--sun:#ffc93a;--red:#ff5a4f;--teal:#2fb0a8;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;position:fixed;inset:0;touch-action:none;overscroll-behavior:none}
+body{background:#4d3a78;color:var(--ink);font:400 17px/1.2 "Dela Gothic One","Hiragino Kaku Gothic ProN",system-ui,sans-serif;color-scheme:light}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:var(--ink);border:4px solid var(--ink);cursor:pointer;touch-action:manipulation;background:var(--cream);padding:0}
+button:focus-visible{outline:4px solid #7df5e0;outline-offset:2px}button:active{translate:0 3px}svg{display:block;fill:currentColor}.hide{display:none!important}
+#hud{position:absolute;inset:0;pointer-events:none;transition:opacity .25s;max-width:700px;margin:auto}#hud.off{opacity:0}#hud.off *{pointer-events:none!important}
+#bar{position:absolute;left:16px;right:84px;top:calc(var(--t) + 16px);height:40px;border:4px solid var(--ink);border-radius:20px;background:#6a5a80;overflow:hidden}
+#bar i{position:absolute;inset:0;width:0;background:linear-gradient(#ffe98a 45%,#ffc02e 45%);border-right:4px solid var(--ink)}#bar svg{position:absolute;right:6px;top:2px;width:28px;height:28px;color:#fff;stroke:var(--ink);stroke-width:1.6}
+.rnd{pointer-events:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center}.rnd svg{width:28px;height:28px}
+#bMenu{position:absolute;right:14px;top:calc(var(--t) + 8px)}
+#combo{position:absolute;left:18px;top:calc(var(--t) + 66px);font-size:44px;color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;rotate:-6deg;transform-origin:left}#combo.hit{animation:hit .22s}@keyframes hit{0%{transform:scale(1.5)}}
+#turbo{pointer-events:auto;position:absolute;right:18px;bottom:calc(var(--b) + 24px);width:100px;height:100px;border-radius:50%;background:conic-gradient(var(--sun) var(--p,0%),#6a5a80 0);display:grid;place-items:center}
+#turbo span{width:70px;height:70px;border-radius:50%;background:var(--cream);border:4px solid var(--ink);display:grid;place-items:center;color:#9a8aa8}#turbo svg{width:42px;height:42px}#turbo.on{animation:throb .5s infinite alternate}#turbo.on span{background:var(--red);color:#fff}@keyframes throb{to{transform:scale(1.13)}}
+#stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:5px solid rgba(255,255,255,.7);background:rgba(43,20,54,.16);pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.85);border:4px solid var(--ink)}
+#hand{position:absolute;left:50%;bottom:calc(var(--b) + 110px);width:150px;height:150px;margin-left:-75px;pointer-events:none}#hand::before{content:"";position:absolute;inset:16px;border-radius:50%;border:6px dashed #fff}#hand svg{width:76px;height:76px;position:absolute;left:50%;top:50%;margin:-22px 0 0 -30px;color:#fff;stroke:var(--ink);stroke-width:1.4;animation:orbit 2.2s infinite linear}@keyframes orbit{from{transform:rotate(0) translateX(52px) rotate(0)}to{transform:rotate(360deg) translateX(52px) rotate(-360deg)}}
+.ptr{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;color:var(--sun);stroke:var(--ink);stroke-width:1.8;pointer-events:none}
+#cut{position:absolute;left:-6%;right:-6%;top:50%;height:min(40vw,290px);translate:0 -50%;rotate:-7deg;overflow:hidden;border-block:8px solid #fff;outline:6px solid var(--ink);background:#ffd2ae;pointer-events:none;animation:slash 1.5s both cubic-bezier(.2,.9,.2,1)}#cut canvas{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);animation:pan 1.5s both linear}@keyframes slash{0%{clip-path:inset(50% 0 50% 0)}14%,84%{clip-path:inset(-10px 0 -10px 0)}100%{clip-path:inset(0 0 0 100%)}}@keyframes pan{from{margin-left:46px}to{margin-left:-46px}}
+#kira{position:absolute;inset:0;padding-bottom:13vh;display:grid;place-content:end center;text-align:center;pointer-events:none;color:var(--sun);font-size:min(27vw,170px);line-height:1;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;rotate:-7deg;animation:bam 1.9s both}@keyframes bam{0%{transform:scale(3);opacity:0}14%{transform:scale(.92);opacity:1}22%,86%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
+#title{position:absolute;inset:0;pointer-events:none}#logo{position:absolute;left:0;right:0;top:calc(var(--t) + 3.5vh);text-align:center;rotate:-5deg;font-size:min(21vw,128px);line-height:.88;letter-spacing:-.03em;color:var(--sun);-webkit-text-stroke:min(3.6vw,20px) var(--ink);paint-order:stroke fill;filter:drop-shadow(0 7px 0 var(--red)) drop-shadow(0 4px 0 var(--ink))}#logo b{font-weight:400;display:block;color:#fff;margin-left:.5em}#logo small{display:block;font-size:.2em;letter-spacing:.34em;-webkit-text-stroke-width:8px;color:#8ffff0;margin-top:.55em}
+#play{pointer-events:auto;position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--b) + 34px);width:112px;height:112px;border-radius:50%;background:var(--red);color:#fff;border-width:6px;box-shadow:0 8px 0 var(--ink);display:grid;place-items:center;animation:bob 1s infinite alternate ease-in-out}#play svg{width:56px;height:56px;margin-left:8px}@keyframes bob{to{transform:scale(1.07)}}
+#doors button{position:absolute;left:0;top:0;width:70px;height:70px;margin:-35px;border-radius:50%;display:grid;place-items:center;background:var(--cream)}#doors svg{width:38px;height:38px}#doors .next{background:var(--sun);animation:bounce .55s infinite alternate}#doors .lock{background:#8a7f9c;color:#5a4f6c;pointer-events:none}#doors .done{background:#8fe0c8}#doors u{position:absolute;bottom:-17px;left:50%;translate:-50% 0;display:flex;text-decoration:none}#doors u svg{width:22px;height:22px;color:#6a5a80;stroke:var(--ink);stroke-width:2}#doors u .y{color:var(--sun)}@keyframes bounce{to{scale:1.14}}
+#panel{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(43,20,54,.45)}#panel>div{width:min(390px,100%);max-height:100%;overflow:auto;background:var(--cream);border:6px solid var(--ink);border-radius:30px;box-shadow:0 9px 0 var(--ink);padding:26px 20px;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.stars{display:flex;justify-content:center;gap:8px}.stars div{width:96px}.stars .s{width:88px;height:88px;margin:auto;color:#cfc0b4;stroke:var(--ink);stroke-width:1.3}.stars .y .s{color:var(--sun);animation:pop .4s both cubic-bezier(.2,1.8,.4,1)}.stars .i{width:34px;height:34px;margin:4px auto 0;color:#a898b0}.stars .y .i{color:var(--ink)}
+.cards{display:flex;gap:10px;margin-top:22px}.cards button{flex:1;min-width:0;border-radius:20px;padding:12px 2px;font-size:14px;background:#fff}.cards button svg{width:58px;height:58px;margin:0 auto 8px}.cards button:nth-child(1) svg{color:var(--red)}.cards button:nth-child(2) svg{color:var(--teal)}.cards button:nth-child(3) svg{color:#8a6aff}
+.go{width:92px;height:92px;border-radius:50%;background:var(--red);color:#fff;border-width:6px;display:inline-grid;place-items:center;margin-top:20px}.go svg{width:46px;height:46px}.acts{display:flex;justify-content:center;gap:10px}.acts button{flex:0 1 82px;min-width:0;height:74px;border-radius:24px;display:grid;place-items:center;background:#fff}.acts svg{width:42px;height:42px}.acts .off{background:#cfc0b4}#panel p{font-size:15px;margin:22px 0 10px}#panel .wide{width:100%;min-height:52px;border-radius:18px;font-size:16px;background:#fff}
+#load{position:absolute;inset:0;background:#4d3a78;color:#fff;display:grid;place-content:center;text-align:center;padding:30px;transition:opacity .5s}#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+@media(orientation:landscape) and (max-height:620px){#logo{font-size:15vh;right:45%}#play{left:22%;width:88px;height:88px}}
+@media(prefers-reduced-motion:reduce){#play,#doors .next,#turbo.on{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Turbo Tidy game world"></canvas>
+<div id="hud" class="off"><div id="bar" role="progressbar" aria-label="How clean the room is"><i></i></div><button id="bMenu" class="rnd" aria-label="Menu"></button><div id="combo" class="hide"></div><div id="ptrs"></div><div id="hand" class="hide"></div><button id="turbo" aria-label="Turbo"><span></span></button></div>
+<div id="stick" class="hide"><i></i></div>
+<div id="title" class="hide"><div id="logo"><span>TURBO</span><b>TIDY</b><small>ターボおそうじ</small></div><button id="play" aria-label="Play"></button></div>
+<div id="doors" class="hide"></div>
+<div id="panel" class="hide"><div></div></div><div id="fx"></div><div id="flash"></div>
+<div id="load">Plugging in the vacuum…</div>
+<script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&!window.tidy)l.textContent='The game could not load. Check your connection, then reload the page.'},true)</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
