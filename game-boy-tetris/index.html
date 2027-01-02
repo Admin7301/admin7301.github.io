@@ -73,7 +73,7 @@
 </head>
 <body>
 <div id="wrapper">
-  <canvas id="tetris" width="160" height="144"></canvas>
+  <canvas id="tetris" width="160" height="152"></canvas>
 </div>
 <div id="controls">
   <div class="grp">
@@ -195,7 +195,7 @@ function drawBlock(px, py) {
 
 function draw() {
   ctx.fillStyle = COLORS.bg;
-  ctx.fillRect(0, 0, 160, 144);
+  ctx.fillRect(0, 0, 160, 152);
   ctx.strokeStyle = COLORS.dark; ctx.lineWidth=1;
   ctx.strokeRect(PX-1, PY-1, COLS*BLOCK+2, ROWS*BLOCK+2);
 
