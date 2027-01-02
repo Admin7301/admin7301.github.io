@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>High School Word Search</title>
+<style>
+  :root {
+    --paper: #f4f0e6;
+    --ink: #1a1a1a;
+    --ink-light: #333;
+    --highlight: #ffe08a;
+    --found: #c5e0b4;
+    --rule: #1a1a1a;
+  }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e8e4d8;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 16px 10px 24px;
+    touch-action: none;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #f7f4ec url("paper.jpg") center / cover;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    padding: 20px 18px 24px;
+    position: relative;
+    border: 1px solid #ccc;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 12px;
+    border-top: 3px double var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 8px 0 6px;
+  }
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 0;
+    font-family: "Times New Roman", Times, serif;
+  }
+  header p {
+    font-size: 0.75rem;
+    color: var(--ink-light);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 10px 0;
+  }
+  button {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  button:active { background: #eee; }
+  .stats {
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .grid-wrap {
+    background: rgba(255,255,255,0.3);
+    border: 1px solid var(--ink);
+    padding: 8px;
+  }
+  .cell {
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    color: var(--ink);
+    border-right: 1px solid #bbb;
+    border-bottom: 1px solid #bbb;
+  }
+  .word-list h2 {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 3px;
+    margin-bottom: 8px;
+  }
+  .word {
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+  #grid {
+    display: grid;
+    gap: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    border: 1px solid var(--ink);
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--ink);
+    font-weight: 700;
+    font-family: "Courier New", Courier, monospace;
+    font-size: clamp(1.05rem, 4.8vw, 1.55rem);
+    border-right: 1px solid #d0c8b0;
+    border-bottom: 1px solid #d0c8b0;
+    position: relative;
+    box-sizing: border-box;
+  }
+  .cell:nth-child(12n) { border-right: none; }
+  .cell:nth-last-child(-n+12) { border-bottom: none; }
+  .cell.selected { background: var(--highlight); }
+  .cell.found { background: var(--found); }
+  .word-list {
+    flex: 0 0 200px;
+    background: transparent;
+    max-height: 480px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #words {
+    max-height: 420px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+  }
+  .word-list h2 {
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 4px;
+  }
+  .word {
+    padding: 5px 0;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+  .word.found {
+    text-decoration: line-through;
+    opacity: 0.45;
+    color: #6b5e45;
+  }
+  .win {
+    text-align: center;
+    padding: 14px;
+    background: var(--found);
+    border: 2px solid var(--ink);
+    font-weight: 700;
+    margin-top: 16px;
+    display: none;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Word Search</h1>
+    <p>Daily Puzzle · High School Edition</p>
+  </header>
+  <div class="controls">
+    <button id="newGame">New Puzzle</button>
+    <button id="hint">Hint</button>
+  </div>
+  <div class="stats" id="stats">Words found: 0 / 12</div>
+  <div class="container">
+    <div class="grid-wrap">
+      <div id="grid"></div>
+    </div>
+    <div class="word-list">
+      <h2>Word List</h2>
+      <div id="words"></div>
+    </div>
+  </div>
+  <div class="win" id="win">All words found! Well done.</div>
+</div>
+
+<script>
+const WORD_BANK = [
+  "ABATE","ABERRATION","ABSTAIN","ABSTRUSE","ACCEDE","ACQUIESCE","ADAMANT","ADEPT","ADMONISH","ADVERSE",
+  "ADVOCATE","AESTHETIC","AFFABLE","ALLEVIATE","AMBIGUOUS","AMBIVALENT","AMELIORATE","AMENABLE","ANALOGOUS","ANECDOTE",
+  "ANOMALY","ANTAGONIST","ARDUOUS","ARTICULATE","ASSIDUOUS","AUSTERE","BENEVOLENT","BOLSTER","CANDOR","CAPRICIOUS",
+  "CENSURE","CIRCUMSPECT","COHERENT","COMPLACENT","CONCILIATORY","CONJECTURE","CONSPICUOUS","CORROBORATE","CREDIBLE","CURSORY",
+  "DEFERENCE","DELETERIOUS","DEMAGOGUE","DENOUNCE","DERIDE","DESPONDENT","DILIGENT","DISDAIN","DIVERGENT","ECLECTIC",
+  "ELOQUENT","EMULATE","EMPIRICAL","ENERVATE","EPHEMERAL","EQUIVOCAL","ERADICATE","ERUDITE","EXACERBATE","EXEMPLARY",
+  "EXONERATE","EXPLICIT","EXTENUATE","FORTUITOUS","FRUGAL","GARRULOUS","HACKNEYED","HAUGHTY","HYPOTHESIS","IMMINENT",
+  "IMPARTIAL","IMPEDE","IMPETUOUS","IMPLICIT","INCONGRUOUS","INEVITABLE","INTEGRITY","INTREPID","INTUITIVE","JUBILATION",
+  "LETHARGIC","LUCID","METICULOUS","MITIGATE","MUNDANE","NOVICE","OBSCURE","OBSOLETE","OSTENTATIOUS","PRAGMATIC",
+  "PRECEDENT","PRUDENT","REDUNDANT","RESILIENT","SCRUTINIZE","SPURIOUS","SUBTLE","SURREPTITIOUS","TENACIOUS","VINDICATE",
+  "ABRUPT","ACQUIRE","AMBIGUITY","ARCANE","BELIE","BUTTRESS","CATASTROPHIC","CLANDESTINE","COLLABORATION","COMMAND",
+  "COMMONPLACE","COMPLEMENTARY","COMPOUND","CONCEDE","CONFLATE","CONSENSUS","CONTINGENT","CONTRACT","DERIVATIVE","DICTATE",
+  "DISCOUNT","DISSEMINATE","DOGMATIC","DORMANT","ELICIT","ELUSIVE","ENGENDER","ESCHEW","EXHAUSTIVE","EXPLOIT",
+  "FEASIBLE","FORESTALL","FOSTER","FRUITFUL","HALLMARK","HOMOGENEOUS","IMPLEMENT","INCOMPATIBLE","INCONGRUOUS","INERTIA",
+  "INNOVATIVE","INSTITUTE","INTEGRAL","LATENT","MANIFEST","MISCONSTRUE","MODEST","MULTIFACETED","NEGLIGIBLE","NOVEL",
+  "NUANCE","OVERLOOK","PAUCITY","PROPENSITY","PROPONENT","PROTRACTED","PROXY","REALIZE","REFLECT","REFUTE",
+  "REPUDIATE","RESERVE","RUDIMENTARY","SANGUINE","SKEPTICAL","SINGULAR","SUCCINCT","SUPERSEDE","SUPPLEMENT","SUSCEPTIBLE",
+  "SWAY","TENUOUS","TRANSCEND","TRANSPARENT","UBIQUITOUS","UNASSUMING","UNDERMINE","UNDERSCORE","UNEQUIVOCAL","UNTENABLE",
+  "YIELD","PHOTOSYNTHESIS","MITOCHONDRIA","CHROMOSOME","HYPOTENUSE","QUADRATIC","RENAISSANCE","IMPERIALISM","PROTAGONIST",
+  "METAPHOR","ALLITERATION","HYPERBOLE","PERSONIFICATION","ONOMATOPOEIA","ALLUSION","IRONY","SATIRE","CLIMAX",
+  "RESOLUTION","FORESHADOWING","SYMBOLISM","DICTION","SYNTAX","JUXTAPOSITION","PARADOX","OXYMORON","DEMOCRACY",
+  "REPUBLIC","CONSTITUTION","AMENDMENT","FEDERALISM","CAPITALISM","SOCIALISM","INDUSTRIALIZATION","ENLIGHTENMENT",
+  "REVOLUTION","COLONIZATION","ECOSYSTEM","BIODIVERSITY","CLIMATE","ATMOSPHERE","EROSION","LATITUDE","LONGITUDE",
+  "HEMISPHERE","EQUATOR","BIOME","HABITAT","ADAPTATION","EVOLUTION","GENETICS","HEREDITY","ALLELE","GENOTYPE",
+  "PHENOTYPE","NUCLEUS","CYTOPLASM","MEMBRANE","ORGANELLE","TISSUE","ORGANISM","POPULATION","COMMUNITY","BIOSPHERE",
+  "PRODUCER","CONSUMER","DECOMPOSER","KINETIC","POTENTIAL","VELOCITY","ACCELERATION","GRAVITY","ATOM","MOLECULE",
+  "ELEMENT","COMPOUND","REACTION","CATALYST","EQUILIBRIUM","PERIODIC","ISOTOPE","ION","COVALENT","IONIC",
+  "ACID","BASE","SOLUTION","SOLVENT","SOLUTE","CONCENTRATION","SOLUBILITY","PRECIPITATE","REACTANT","PRODUCT",
+  "COEFFICIENT","EQUATION","STOICHIOMETRY","OXIDATION","REDUCTION","ELECTROLYSIS","ANODE","CATHODE","BATTERY",
+  "GENERATOR","TRANSFORMER","FOSSIL","RENEWABLE","SOLAR","GEOTHERMAL","NUCLEAR","FISSION","FUSION","RADIOACTIVITY",
+  "WAVELENGTH","FREQUENCY","AMPLITUDE","REFLECTION","REFRACTION","DIFFRACTION","INTERFERENCE","SPECTRUM","PRISM",
+  "LENS","MIRROR","TELESCOPE","MICROSCOPE","ALGORITHM","EUCLIDEAN","PRIME","COMPOSITE","FACTOR","MULTIPLE",
+  "DIVISOR","QUOTIENT","LOGARITHM","FUNCTION","DOMAIN","RANGE","ASYMPTOTE","INTERCEPT","SLOPE","DERIVATIVE",
+  "INTEGRAL","LIMIT","CONTINUITY","SEQUENCE","SERIES","CONVERGENCE","DIVERGENCE","ARITHMETIC","GEOMETRIC"
+];
+
+const GRID_SIZE = 12;
+const WORDS_PER_PUZZLE = 12;
+const DIRECTIONS = [
+  [0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]
+];
+
+let grid = [];
+let placedWords = [];
+let foundWords = new Set();
+let selecting = false;
+let selectedCells = [];
+let startCell = null;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function pickWords() {
+  const unique = [...new Set(WORD_BANK.map(w => w.toUpperCase()).filter(w => w.length >= 4 && w.length <= 12))];
+  return shuffle(unique).slice(0, WORDS_PER_PUZZLE);
+}
+
+function canPlace(word, row, col, dr, dc) {
+  const len = word.length;
+  const endR = row + dr * (len - 1);
+  const endC = col + dc * (len - 1);
+  if (endR < 0 || endR >= GRID_SIZE || endC < 0 || endC >= GRID_SIZE) return false;
+  for (let i = 0; i < len; i++) {
+    const r = row + dr * i;
+    const c = col + dc * i;
+    if (grid[r][c] !== '' && grid[r][c] !== word[i]) return false;
+  }
+  return true;
+}
+
+function placeWord(word) {
+  const attempts = 100;
+  for (let a = 0; a < attempts; a++) {
+    const dir = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
+    const row = Math.floor(Math.random() * GRID_SIZE);
+    const col = Math.floor(Math.random() * GRID_SIZE);
+    if (canPlace(word, row, col, dir[0], dir[1])) {
+      for (let i = 0; i < word.length; i++) {
+        const r = row + dir[0] * i;
+        const c = col + dir[1] * i;
+        grid[r][c] = word[i];
+      }
+      placedWords.push({ word, positions: [] });
+      for (let i = 0; i < word.length; i++) {
+        placedWords[placedWords.length-1].positions.push([row + dir[0]*i, col + dir[1]*i]);
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+function fillGrid() {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (grid[r][c] === '') {
+        grid[r][c] = letters[Math.floor(Math.random() * 26)];
+      }
+    }
+  }
+}
+
+function renderGrid() {
+  const gridEl = document.getElementById('grid');
+  gridEl.style.gridTemplateColumns = `repeat(${GRID_SIZE}, 1fr)`;
+  gridEl.innerHTML = '';
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.textContent = grid[r][c];
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      gridEl.appendChild(cell);
+    }
+  }
+}
+
+function renderWords() {
+  const wordsEl = document.getElementById('words');
+  wordsEl.innerHTML = '';
+  placedWords.forEach(({word}) => {
+    const div = document.createElement('div');
+    div.className = 'word' + (foundWords.has(word) ? ' found' : '');
+    div.textContent = word;
+    div.dataset.word = word;
+    wordsEl.appendChild(div);
+  });
+  document.getElementById('stats').textContent = `Words found: ${foundWords.size} / ${placedWords.length}`;
+  document.getElementById('win').style.display = foundWords.size === placedWords.length ? 'block' : 'none';
+}
+
+function getCell(r, c) {
+  return document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+}
+
+function clearSelection() {
+  selectedCells.forEach(cell => cell.classList.remove('selected'));
+  selectedCells = [];
+}
+
+function checkSelection() {
+  if (selectedCells.length < 3) return;
+  let str = selectedCells.map(c => c.textContent).join('');
+  let rev = str.split('').reverse().join('');
+  for (const {word} of placedWords) {
+    if ((str === word || rev === word) && !foundWords.has(word)) {
+      foundWords.add(word);
+      selectedCells.forEach(c => {
+        c.classList.remove('selected');
+        c.classList.add('found');
+      });
+      renderWords();
+      return;
+    }
+  }
+  clearSelection();
+}
+
+function onPointerDown(e) {
+  const cell = e.target.closest('.cell');
+  if (!cell) return;
+  e.preventDefault();
+  selecting = true;
+  startCell = cell;
+  clearSelection();
+  cell.classList.add('selected');
+  selectedCells = [cell];
+}
+
+function onPointerMove(e) {
+  if (!selecting || !startCell) return;
+  e.preventDefault();
+  const touch = e.touches ? e.touches[0] : e;
+  const el = document.elementFromPoint(touch.clientX, touch.clientY);
+  const cell = el && el.closest('.cell');
+  if (!cell) return;
+
+  const startR = parseInt(startCell.dataset.r);
+  const startC = parseInt(startCell.dataset.c);
+  const endR = parseInt(cell.dataset.r);
+  const endC = parseInt(cell.dataset.c);
+
+  const dr = endR - startR;
+  const dc = endC - startC;
+  const absDr = Math.abs(dr);
+  const absDc = Math.abs(dc);
+
+  // Must be a straight line in one of the 8 directions
+  if (absDr !== 0 && absDc !== 0 && absDr !== absDc) return;
+
+  const steps = Math.max(absDr, absDc);
+  if (steps === 0) return;
+
+  const stepR = dr === 0 ? 0 : dr / absDr;
+  const stepC = dc === 0 ? 0 : dc / absDc;
+
+  clearSelection();
+  for (let i = 0; i <= steps; i++) {
+    const r = startR + Math.round(stepR * i);
+    const c = startC + Math.round(stepC * i);
+    const target = getCell(r, c);
+    if (target) {
+      target.classList.add('selected');
+      selectedCells.push(target);
+    }
+  }
+}
+
+function onPointerUp() {
+  if (!selecting) return;
+  selecting = false;
+  checkSelection();
+}
+
+function newGame() {
+  foundWords = new Set();
+  grid = Array.from({length: GRID_SIZE}, () => Array(GRID_SIZE).fill(''));
+  placedWords = [];
+  const words = pickWords();
+  words.forEach(w => placeWord(w));
+  while (placedWords.length < WORDS_PER_PUZZLE - 2 && placedWords.length < words.length) {
+    const remaining = words.filter(w => !placedWords.some(p => p.word === w));
+    if (remaining.length === 0) break;
+    placeWord(remaining[0]);
+  }
+  fillGrid();
+  renderGrid();
+  renderWords();
+}
+
+document.getElementById('newGame').addEventListener('click', newGame);
+document.getElementById('hint').addEventListener('click', () => {
+  const unfound = placedWords.filter(p => !foundWords.has(p.word));
+  if (unfound.length === 0) return;
+  const word = unfound[Math.floor(Math.random() * unfound.length)];
+  word.positions.forEach(([r,c]) => {
+    const cell = getCell(r, c);
+    if (cell) cell.classList.add('found');
+  });
+  foundWords.add(word.word);
+  renderWords();
+});
+
+const gridEl = document.getElementById('grid');
+gridEl.addEventListener('pointerdown', onPointerDown);
+gridEl.addEventListener('pointermove', onPointerMove);
+document.addEventListener('pointerup', onPointerUp);
+document.addEventListener('pointercancel', onPointerUp);
+
+gridEl.addEventListener('touchstart', onPointerDown, {passive: false});
+gridEl.addEventListener('touchmove', onPointerMove, {passive: false});
+document.addEventListener('touchend', onPointerUp);
+
+newGame();
+</script>
+</body>
+</html>
